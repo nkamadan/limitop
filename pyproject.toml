@@ -5,19 +5,29 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "limitop"
 dynamic = ["version"]
-description = "Claude, ChatGPT and Gemini 5-hour and weekly usage limits in one terminal view"
+description = "See your Claude, ChatGPT (Codex) and Gemini 5-hour and weekly usage limits in one terminal dashboard"
 readme = "README.md"
 license = { text = "MIT" }
 requires-python = ">=3.9"
 dependencies = ["rich>=12"]
-keywords = ["claude", "codex", "chatgpt", "gemini", "usage", "quota", "rate-limit", "tui"]
+keywords = ["claude", "claude-code", "codex", "chatgpt", "openai", "gemini", "antigravity", "usage", "usage-limits",
+            "quota", "rate-limit", "monitor", "tui", "cli", "dashboard"]
 classifiers = [
+  "Development Status :: 4 - Beta",
   "Environment :: Console",
+  "Intended Audience :: Developers",
+  "Topic :: Utilities",
+  "Topic :: System :: Monitoring",
   "License :: OSI Approved :: MIT License",
   "Operating System :: POSIX :: Linux",
   "Operating System :: MacOS",
   "Programming Language :: Python :: 3",
 ]
+
+[project.urls]
+Homepage = "https://github.com/nkamadan/limitop"
+Issues = "https://github.com/nkamadan/limitop/issues"
+Changelog = "https://github.com/nkamadan/limitop/releases"
 
 [project.scripts]
 limitop = "limitop.app:main"

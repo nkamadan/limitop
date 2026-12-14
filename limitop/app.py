@@ -191,6 +191,43 @@ def pick_sources(only: Optional[str], console: Console) -> List[Source]:
     return sources
 
 
+def status_line(sources: List[Source]) -> str:
+    """'Claude 56/6% · ChatGPT 38/6% · Gemini 8/23%': 5-hour/weekly percent used, '?' on error."""
+    parts = []
+    for s in sources:
+        if s.reading and s.reading.buckets and not s.error:
+            main = [b for b in s.reading.buckets if " · " not in b.label]  # skip per-model extras
+            parts.append(f"{s.p.name} " + "/".join(f"{b.used:.0f}" for b in main) + "%")
+        else:
+            parts.append(f"{s.p.name} ?")
+    return " · ".join(parts)
+
+
+def cached_line(sources: List[Source], max_age: int) -> str:
+    """Status bars call --line often; reuse the last line for max_age seconds instead of asking every CLI."""
+    base = os.environ.get("XDG_CACHE_HOME") or os.path.join(os.path.expanduser("~"), ".cache")
+    key = ",".join(s.p.key for s in sources)
+    path = os.path.join(base, "limitop", "line.json")
+    try:
+        with open(path) as f:
+            c = json.load(f)
+        if c.get("key") == key and time.time() - c.get("at", 0) < max_age:
+            return c["line"]
+    except (OSError, ValueError, KeyError):
+        pass
+    refresh_all(sources)
+    line = status_line(sources)
+    try:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        tmp = f"{path}.{os.getpid()}"
+        with open(tmp, "w") as f:
+            json.dump({"key": key, "at": time.time(), "line": line}, f)
+        os.replace(tmp, path)
+    except OSError:
+        pass
+    return line
+
+
 def refresh_all(sources: List[Source]):
     threads = [threading.Thread(target=s.refresh) for s in sources]
     for t in threads:
@@ -208,11 +245,17 @@ def main(argv=None):
     ap.add_argument("-o", "--only", metavar="LIST", help="comma-separated providers: claude,chatgpt,gemini")
     ap.add_argument("-1", "--once", action="store_true", help="print once and exit")
     ap.add_argument("--json", action="store_true", help="print the readings as JSON and exit")
+    ap.add_argument("--line", action="store_true",
+                    help="print one plain line for status bars (5-hour/weekly percent used; cached 2 minutes) and exit")
     ap.add_argument("-V", "--version", action="version", version=f"limitop {__version__}")
     args = ap.parse_args(argv)
     interval = max(30, args.interval)
     console = Console()
     sources = pick_sources(args.only, console)
+
+    if args.line:
+        print(cached_line(sources, 120), flush=True)
+        return 0
 
     if args.json:
         refresh_all(sources)

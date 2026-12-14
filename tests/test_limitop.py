@@ -100,6 +100,15 @@ class Render(unittest.TestCase):
         self.assertIn("ChatGPT", out)
         self.assertIn("boom", out)
 
+    def test_status_line(self):
+        ok = app.Source(app.PROVIDERS[1], "codex")
+        ok.reading = parse_codex(CODEX)
+        claude = app.Source(app.PROVIDERS[0], "claude")
+        claude.reading = parse_claude(CLAUDE, NOW)
+        bad = app.Source(app.PROVIDERS[2], "agy")
+        bad.error = "x"
+        self.assertEqual(app.status_line([claude, ok, bad]), "Claude 12/2% · ChatGPT 22/3% · Gemini ?")
+
     def test_nothing_installed(self):
         with mock.patch("shutil.which", return_value=None), self.assertRaises(SystemExit):
             app.pick_sources(None, mock.Mock())
