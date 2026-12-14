@@ -21,7 +21,7 @@ weekly quota you have used, with reset countdowns, in a small btop-style dashboa
 
 ## Install
 
-Requires Python 3.9+ and Linux or macOS.
+Requires Python 3.10+ and Linux or macOS.
 
 ```sh
 pipx install limitop

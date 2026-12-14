@@ -8,7 +8,7 @@ dynamic = ["version"]
 description = "See your Claude, ChatGPT (Codex) and Gemini 5-hour and weekly usage limits in one terminal dashboard"
 readme = "README.md"
 license = { text = "MIT" }
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = ["rich>=12"]
 keywords = ["claude", "claude-code", "codex", "chatgpt", "openai", "gemini", "antigravity", "usage", "usage-limits",
             "quota", "rate-limit", "monitor", "tui", "cli", "dashboard"]
