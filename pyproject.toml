@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "limitop"
+dynamic = ["version"]
+description = "Claude, ChatGPT and Gemini 5-hour and weekly usage limits in one terminal view"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+dependencies = ["rich>=12"]
+keywords = ["claude", "codex", "chatgpt", "gemini", "usage", "quota", "rate-limit", "tui"]
+classifiers = [
+  "Environment :: Console",
+  "License :: OSI Approved :: MIT License",
+  "Operating System :: POSIX :: Linux",
+  "Operating System :: MacOS",
+  "Programming Language :: Python :: 3",
+]
+
+[project.scripts]
+limitop = "limitop.app:main"
+
+[tool.setuptools]
+packages = ["limitop"]
+
+[tool.setuptools.dynamic]
+version = { attr = "limitop.__version__" }
